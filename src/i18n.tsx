@@ -1,0 +1,102 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+
+export type Lang = 'uk' | 'en'
+
+const TEXT = {
+  home: ['Про проєкт', 'About'],
+  team: ['Команда', 'Team'],
+  news: ['Новини', 'News'],
+  login: ['Увійти', 'Sign in'],
+  cabinet: ['Кабінет', 'Account'],
+  menu: ['Головне меню', 'Main menu'],
+  language: ['Мова', 'Language'],
+  footer: [
+    'Навчальний проєкт. Дані наукового проєкту умовні.',
+    'Student project. The research project data is fictional.',
+  ],
+  loading: ['Завантаження…', 'Loading…'],
+  loadFailed: [
+    'Не вдалося завантажити дані. Оновіть сторінку трохи пізніше.',
+    'Could not load the data. Please refresh the page later.',
+  ],
+  notFound: ['Сторінку не знайдено', 'Page not found'],
+  toHome: ['На головну', 'Go to the home page'],
+  number: ['Номер', 'Number'],
+  funder: ['Грантодавець', 'Funder'],
+  program: ['Програма', 'Programme'],
+  dates: ['Терміни', 'Dates'],
+  abstract: ['Анотація', 'Abstract'],
+  goal: ['Мета', 'Goal'],
+  tasks: ['Завдання', 'Objectives'],
+  noProject: ['Паспорт проєкту ще не заповнено.', 'The project profile is not filled in yet.'],
+  noTeam: ['Учасників ще не додано.', 'No team members yet.'],
+  noNews: ['Новин поки немає.', 'No news yet.'],
+  signInTitle: ['Вхід', 'Sign in'],
+  email: ['Пошта', 'Email'],
+  password: ['Пароль', 'Password'],
+  signInFailed: [
+    'Не вдалося увійти. Перевірте пошту й пароль.',
+    'Could not sign in. Check your email and password.',
+  ],
+  signOut: ['Вийти', 'Sign out'],
+  role: ['Роль', 'Role'],
+  noRole: [
+    'Роль ще не призначено. Зверніться до адміністратора.',
+    'No role assigned yet. Contact the administrator.',
+  ],
+  admin: ['Адміністратор', 'Administrator'],
+  manager: ['Керівник', 'Manager'],
+  member: ['Виконавець', 'Researcher'],
+  admin_can: [
+    'Може призначати ролі та змінювати всі дані проєкту.',
+    'Can assign roles and edit all project data.',
+  ],
+  manager_can: ['Може змінювати всі дані проєкту.', 'Can edit all project data.'],
+  member_can: ['Може додавати публікації та змінювати свої.', 'Can add publications and edit their own.'],
+} satisfies Record<string, [string, string]>
+
+export type TextKey = keyof typeof TEXT
+
+export const translate = (lang: Lang, key: TextKey) => TEXT[key][lang === 'uk' ? 0 : 1]
+
+interface I18n {
+  lang: Lang
+  setLang: (lang: Lang) => void
+  t: (key: TextKey) => string
+  /** Значення поля потрібною мовою: pick(row, 'title') → row.title_uk або row.title_en */
+  pick: <K extends string, R extends Record<`${K}_${Lang}`, unknown>>(row: R, field: K) => R[`${K}_${Lang}`]
+}
+
+const make = (lang: Lang, setLang: I18n['setLang']): I18n => ({
+  lang,
+  setLang,
+  t: (key) => translate(lang, key),
+  pick: (row, field) => row[`${field}_${lang}`],
+})
+
+const I18nContext = createContext<I18n>(make('uk', () => {}))
+
+export const useI18n = () => useContext(I18nContext)
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('lang') === 'en' ? 'en' : 'uk'))
+  useEffect(() => {
+    localStorage.setItem('lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+  return <I18nContext.Provider value={make(lang, setLang)}>{children}</I18nContext.Provider>
+}
+
+export function LangSwitch() {
+  const { lang, setLang, t } = useI18n()
+  return (
+    <div className="langs" role="group" aria-label={t('language')}>
+      <button aria-pressed={lang === 'uk'} onClick={() => setLang('uk')}>
+        UA
+      </button>
+      <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
+        EN
+      </button>
+    </div>
+  )
+}

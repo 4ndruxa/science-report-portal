@@ -3,26 +3,36 @@ export interface Project {
   title_en: string
   number: string
   funder_uk: string
+  funder_en: string
   program_uk: string
+  program_en: string
   starts_on: string
   ends_on: string
   abstract_uk: string
+  abstract_en: string
   goal_uk: string
+  goal_en: string
   tasks_uk: string[]
+  tasks_en: string[]
 }
 
 export interface TeamMember {
   id: number
   name_uk: string
+  name_en: string
   role_uk: string
+  role_en: string
   affiliation_uk: string
+  affiliation_en: string
   orcid: string | null
 }
 
 export interface NewsItem {
   id: number
   title_uk: string
+  title_en: string
   body_uk: string
+  body_en: string
   published_on: string
 }
 

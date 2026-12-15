@@ -1,50 +1,52 @@
 import { getProject } from '../api'
 import { formatDate } from '../format'
+import { useI18n } from '../i18n'
 import { Load } from '../Load'
 
 export function Home() {
+  const { t, pick, lang } = useI18n()
   return (
     <Load from={getProject}>
       {(p) =>
         p ? (
           <>
-            <h1>{p.title_uk}</h1>
-            <p className="muted" lang="en">
-              {p.title_en}
+            <h1>{pick(p, 'title')}</h1>
+            <p className="muted" lang={lang === 'uk' ? 'en' : 'uk'}>
+              {lang === 'uk' ? p.title_en : p.title_uk}
             </p>
             <dl className="facts">
               <div>
-                <dt>Номер</dt>
+                <dt>{t('number')}</dt>
                 <dd>{p.number}</dd>
               </div>
               <div>
-                <dt>Грантодавець</dt>
-                <dd>{p.funder_uk}</dd>
+                <dt>{t('funder')}</dt>
+                <dd>{pick(p, 'funder')}</dd>
               </div>
               <div>
-                <dt>Програма</dt>
-                <dd>{p.program_uk}</dd>
+                <dt>{t('program')}</dt>
+                <dd>{pick(p, 'program')}</dd>
               </div>
               <div>
-                <dt>Терміни</dt>
+                <dt>{t('dates')}</dt>
                 <dd>
                   {formatDate(p.starts_on)} — {formatDate(p.ends_on)}
                 </dd>
               </div>
             </dl>
-            <h2>Анотація</h2>
-            <p>{p.abstract_uk}</p>
-            <h2>Мета</h2>
-            <p>{p.goal_uk}</p>
-            <h2>Завдання</h2>
+            <h2>{t('abstract')}</h2>
+            <p>{pick(p, 'abstract')}</p>
+            <h2>{t('goal')}</h2>
+            <p>{pick(p, 'goal')}</p>
+            <h2>{t('tasks')}</h2>
             <ol>
-              {p.tasks_uk.map((task) => (
+              {pick(p, 'tasks').map((task) => (
                 <li key={task}>{task}</li>
               ))}
             </ol>
           </>
         ) : (
-          <p>Паспорт проєкту ще не заповнено.</p>
+          <p>{t('noProject')}</p>
         )
       }
     </Load>

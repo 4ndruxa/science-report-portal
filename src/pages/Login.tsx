@@ -2,9 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { signIn } from '../api'
 import { useAuth } from '../auth'
+import { useI18n } from '../i18n'
 
 export function Login() {
   const { user, refresh } = useAuth()
+  const { t } = useI18n()
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -27,18 +29,18 @@ export function Login() {
 
   return (
     <>
-      <h1>Вхід</h1>
+      <h1>{t('signInTitle')}</h1>
       <form className="form" onSubmit={submit}>
         <label>
-          Пошта
+          {t('email')}
           <input name="email" type="email" autoComplete="username" required />
         </label>
         <label>
-          Пароль
+          {t('password')}
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
-        {failed && <p role="alert">Не вдалося увійти. Перевірте пошту й пароль.</p>}
-        <button disabled={busy}>Увійти</button>
+        {failed && <p role="alert">{t('signInFailed')}</p>}
+        <button disabled={busy}>{t('login')}</button>
       </form>
     </>
   )

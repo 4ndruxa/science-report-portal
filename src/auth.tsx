@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { getUser } from './api'
+import { useI18n } from './i18n'
 import type { User } from './types'
 
 interface Auth {
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 /** Лише для зручності: дані захищають політики бази, а не ця перевірка */
 export function RequireUser({ children }: { children: ReactNode }) {
   const { user } = useAuth()
-  if (user === undefined) return <p role="status">Завантаження…</p>
+  const { t } = useI18n()
+  if (user === undefined) return <p role="status">{t('loading')}</p>
   return user ? children : <Navigate to="/login" replace />
 }
