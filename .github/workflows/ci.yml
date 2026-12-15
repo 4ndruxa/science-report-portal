@@ -33,6 +33,10 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    # Розгортання йдуть по черзі: новіше чекає, доки завершиться попереднє
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
