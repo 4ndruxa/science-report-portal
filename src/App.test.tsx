@@ -179,6 +179,27 @@ test('US-05: фільтр без збігів і скидання', async () => 
   expect(screen.getByRole('heading', { name: 'Пошук за змістом' })).toBeInTheDocument()
 })
 
+test('US-08: виконавець додає публікацію, порожня назва не проходить', async () => {
+  vi.mocked(api.getUser).mockResolvedValue({ email: 'a@example.com', role: 'member' })
+  vi.mocked(api.getPublications).mockResolvedValue([publication])
+  vi.mocked(api.addPublication).mockResolvedValue()
+  open('/publications/new')
+  await userEvent.type(await screen.findByLabelText('Автори'), 'Автор А.')
+  await userEvent.type(screen.getByLabelText('Дата публікації'), '2026-05-01')
+  await userEvent.type(screen.getByLabelText('DOI'), 'https://doi.org/10.1000/xyz')
+  await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }))
+  expect(screen.getByLabelText('Назва')).toHaveAccessibleDescription('Заповніть це поле.')
+  expect(screen.getByLabelText('Автори')).toHaveValue('Автор А.')
+  expect(api.addPublication).not.toHaveBeenCalled()
+
+  await userEvent.type(screen.getByLabelText('Назва'), 'Пошук за змістом')
+  await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }))
+  expect(await screen.findByText('Знайдено: 1')).toBeInTheDocument()
+  expect(api.addPublication).toHaveBeenCalledWith(
+    expect.objectContaining({ title: 'Пошук за змістом', doi: '10.1000/xyz', venue: null, indexing: 'none' }),
+  )
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')

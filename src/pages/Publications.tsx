@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getPublications } from '../api'
+import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { Load } from '../Load'
 import { filterPublications, yearsOf, type Filters } from '../publications'
@@ -10,9 +12,15 @@ const NO_FILTERS: Filters = { year: null, indexing: null }
 
 export function Publications() {
   const { t } = useI18n()
+  const { user } = useAuth()
   return (
     <>
       <h1>{t('publications')}</h1>
+      {user?.role && (
+        <p>
+          <Link to="/publications/new">{t('addPublication')}</Link>
+        </p>
+      )}
       <Load from={getPublications}>{(list) => <PublicationList list={list} />}</Load>
     </>
   )

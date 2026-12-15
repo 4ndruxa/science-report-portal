@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { filterPublications, yearsOf } from './publications'
+import { cleanDoi, filterPublications, isDoi, yearsOf } from './publications'
 import type { Indexing, Publication } from './types'
 
 const pub = (id: number, year: number, indexing: Indexing): Publication => ({
@@ -25,4 +25,12 @@ test('фільтри діють разом', () => {
 
 test('роки без повторів, від найновішого', () => {
   expect(yearsOf(list)).toEqual([2026, 2025])
+})
+
+test('DOI приймаємо і як адресу', () => {
+  expect(cleanDoi(' https://doi.org/10.1000/xyz123 ')).toBe('10.1000/xyz123')
+  expect(cleanDoi('doi: 10.1000/xyz123')).toBe('10.1000/xyz123')
+  expect(isDoi('10.1000/xyz123')).toBe(true)
+  expect(isDoi('11.1000/xyz')).toBe(false)
+  expect(isDoi('10.1000')).toBe(false)
 })

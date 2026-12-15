@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { NewsItem, Project, Publication, TeamMember, User, WorkPackage } from './types'
+import type { NewPublication, NewsItem, Project, Publication, TeamMember, User, WorkPackage } from './types'
 
 function db() {
   if (!supabase) throw new Error('Базу даних не підключено')
@@ -64,4 +64,9 @@ export async function getPublications(): Promise<Publication[]> {
     .order('published_on', { ascending: false })
   if (error) throw error
   return data
+}
+
+export async function addPublication(publication: NewPublication) {
+  const { error } = await db().from('publications').insert(publication)
+  if (error) throw error
 }

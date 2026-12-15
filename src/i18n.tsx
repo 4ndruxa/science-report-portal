@@ -76,6 +76,25 @@ const TEXT = {
   wos: ['Web of Science', 'Web of Science'],
   professional: ['Фахове видання', 'National professional journal'],
   none: ['Без індексації', 'Not indexed'],
+  addPublication: ['Додати публікацію', 'Add a publication'],
+  title: ['Назва', 'Title'],
+  authors: ['Автори', 'Authors'],
+  venue: ['Видання', 'Venue'],
+  publishedOn: ['Дата публікації', 'Publication date'],
+  kind: ['Тип', 'Type'],
+  required: ['Заповніть це поле.', 'Fill in this field.'],
+  badDoi: ['DOI має вигляд 10.1000/xyz123.', 'A DOI looks like 10.1000/xyz123.'],
+  badDate: ['Вкажіть дату від 1990 до 2100 року.', 'Enter a date between 1990 and 2100.'],
+  save: ['Зберегти', 'Save'],
+  cancel: ['Скасувати', 'Cancel'],
+  saveFailed: [
+    'Не вдалося зберегти. Введені дані залишилися у формі.',
+    'Could not save. Your input is still in the form.',
+  ],
+  noRights: [
+    'Додавати публікації можуть користувачі з роллю.',
+    'Only users with a role can add publications.',
+  ],
 } satisfies Record<string, [string, string]>
 
 export type TextKey = keyof typeof TEXT
