@@ -81,3 +81,13 @@ export interface Publication extends NewPublication {
   /** Обчислює база з дати публікації */
   year: number
 }
+
+export interface ProjectEvent {
+  id: number
+  title_uk: string
+  title_en: string
+  kind: 'conference' | 'seminar' | 'workshop'
+  held_on: string
+  participants: number | null
+  url: string | null
+}

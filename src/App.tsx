@@ -8,6 +8,7 @@ import { News } from './pages/News'
 import { Packages } from './pages/Packages'
 import { Publications } from './pages/Publications'
 import { NewPublicationPage } from './pages/NewPublicationPage'
+import { Events } from './pages/Events'
 import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
 
@@ -38,6 +39,7 @@ function Layout() {
           <NavLink to="/team">{t('team')}</NavLink>
           <NavLink to="/packages">{t('packages')}</NavLink>
           <NavLink to="/publications">{t('publications')}</NavLink>
+          <NavLink to="/events">{t('events')}</NavLink>
           <NavLink to="/news">{t('news')}</NavLink>
           <AccountLink />
         </nav>
@@ -67,6 +69,7 @@ function Layout() {
               </RequireUser>
             }
           />
+          <Route path="/events" element={<Events />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

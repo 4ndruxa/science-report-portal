@@ -200,6 +200,24 @@ test('US-08: виконавець додає публікацію, порожн�
   )
 })
 
+test('US-11: без майбутніх заходів є лише розділ «Минулі»', async () => {
+  vi.mocked(api.getEvents).mockResolvedValue([
+    {
+      id: 1,
+      title_uk: 'Семінар 1',
+      title_en: 'Seminar 1',
+      kind: 'seminar',
+      held_on: '2020-01-01',
+      participants: 12,
+      url: null,
+    },
+  ])
+  open('/events')
+  expect(await screen.findByRole('heading', { name: 'Минулі' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Майбутні' })).not.toBeInTheDocument()
+  expect(screen.getByText('Учасників: 12')).toBeInTheDocument()
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')

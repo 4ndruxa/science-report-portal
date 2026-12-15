@@ -206,3 +206,7 @@ th {
 [aria-invalid='true'] {
   border-color: #b42318;
 }
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
