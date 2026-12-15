@@ -199,3 +199,10 @@ th {
 .publication {
   margin-bottom: 12px;
 }
+.field {
+  display: grid;
+  gap: 4px;
+}
+[aria-invalid='true'] {
+  border-color: #b42318;
+}

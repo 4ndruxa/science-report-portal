@@ -7,6 +7,7 @@ import { Login } from './pages/Login'
 import { News } from './pages/News'
 import { Packages } from './pages/Packages'
 import { Publications } from './pages/Publications'
+import { NewPublicationPage } from './pages/NewPublicationPage'
 import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
 
@@ -58,6 +59,14 @@ function Layout() {
           />
           <Route path="/packages" element={<Packages />} />
           <Route path="/publications" element={<Publications />} />
+          <Route
+            path="/publications/new"
+            element={
+              <RequireUser>
+                <NewPublicationPage />
+              </RequireUser>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
