@@ -132,6 +132,8 @@ const TEXT = {
   final: ['Заключний', 'Final'],
   draft: ['Готується', 'In preparation'],
   submitted: ['Подано', 'Submitted'],
+  search: ['Пошук', 'Search'],
+  searchLabel: ['Слово з назви, тексту або автор', 'A word from the title or text, or an author'],
 } satisfies Record<string, [string, string]>
 
 export type TextKey = keyof typeof TEXT

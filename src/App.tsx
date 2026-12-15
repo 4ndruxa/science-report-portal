@@ -12,6 +12,7 @@ import { Events } from './pages/Events'
 import { Kpis } from './pages/Kpis'
 import { SummaryPage } from './pages/SummaryPage'
 import { Reports } from './pages/Reports'
+import { Search } from './pages/Search'
 import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
 
@@ -46,6 +47,7 @@ function Layout() {
           <NavLink to="/kpis">{t('kpis')}</NavLink>
           <NavLink to="/reports">{t('reports')}</NavLink>
           <NavLink to="/news">{t('news')}</NavLink>
+          <NavLink to="/search">{t('search')}</NavLink>
           <AccountLink />
         </nav>
         <LangSwitch />
@@ -85,6 +87,7 @@ function Layout() {
             }
           />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/search" element={<Search />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
