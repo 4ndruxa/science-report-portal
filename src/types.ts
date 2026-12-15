@@ -18,3 +18,10 @@ export interface TeamMember {
   affiliation_uk: string
   orcid: string | null
 }
+
+export interface NewsItem {
+  id: number
+  title_uk: string
+  body_uk: string
+  published_on: string
+}
