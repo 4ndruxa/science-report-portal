@@ -68,3 +68,30 @@ footer {
     padding-right: 16px;
   }
 }
+h1 {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--muted);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.facts div,
+.card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+dd {
+  margin: 0;
+  font-weight: 600;
+}

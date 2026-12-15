@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
+import * as api from './api'
 import { App } from './App'
+
+vi.mock('./api')
 
 const open = (path: string) =>
   render(
@@ -10,9 +13,33 @@ const open = (path: string) =>
     </MemoryRouter>,
   )
 
-test('головна сторінка відкривається', () => {
+beforeEach(() => {
+  vi.mocked(api.getProject).mockResolvedValue({
+    title_uk: 'Семантичний пошук',
+    title_en: 'Semantic Search',
+    number: '01',
+    funder_uk: 'МОН України',
+    program_uk: 'НДР',
+    starts_on: '2026-01-01',
+    ends_on: '2027-12-31',
+    abstract_uk: 'Текст анотації',
+    goal_uk: 'Текст мети',
+    tasks_uk: ['Перше завдання', 'Друге завдання'],
+  })
+})
+
+test('US-01: головна показує паспорт проєкту', async () => {
   open('/')
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Сайт звітності')
+  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Семантичний пошук')
+  for (const text of ['01', 'МОН України', 'НДР', 'Текст анотації', 'Текст мети', 'Друге завдання'])
+    expect(screen.getByText(text)).toBeInTheDocument()
+  expect(screen.getByText('01.01.2026 — 31.12.2027')).toBeInTheDocument()
+})
+
+test('помилка бази не ламає сторінку', async () => {
+  vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
+  open('/')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити')
 })
 
 test('невідома адреса показує повідомлення і посилання на головну', () => {
