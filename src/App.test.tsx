@@ -51,6 +51,21 @@ test('US-02: команда з ORCID і без нього', async () => {
   )
 })
 
+test('US-03: новини з датою', async () => {
+  vi.mocked(api.getNews).mockResolvedValue([
+    { id: 1, title_uk: 'Запуск', body_uk: 'Текст', published_on: '2026-09-01' },
+  ])
+  open('/news')
+  expect(await screen.findByRole('heading', { name: 'Запуск' })).toBeInTheDocument()
+  expect(screen.getByText('01.09.2026')).toBeInTheDocument()
+})
+
+test('US-03: порожня стрічка', async () => {
+  vi.mocked(api.getNews).mockResolvedValue([])
+  open('/news')
+  expect(await screen.findByText('Новин поки немає.')).toBeInTheDocument()
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')
