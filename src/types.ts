@@ -91,3 +91,11 @@ export interface ProjectEvent {
   participants: number | null
   url: string | null
 }
+
+export interface Kpi {
+  id: number
+  title_uk: string
+  title_en: string
+  plan: number | null
+  fact: number
+}

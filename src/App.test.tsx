@@ -218,6 +218,20 @@ test('US-11: без майбутніх заходів є лише розділ �
   expect(screen.getByText('Учасників: 12')).toBeInTheDocument()
 })
 
+test('US-09: план, факт і відсоток; без плану лише факт', async () => {
+  vi.mocked(api.getWorkPackages).mockResolvedValue([])
+  vi.mocked(api.getKpis).mockResolvedValue([
+    { id: 1, title_uk: 'Статті', title_en: 'Articles', plan: 4, fact: 1 },
+    { id: 2, title_uk: 'Візити', title_en: 'Visits', plan: null, fact: 7 },
+  ])
+  open('/kpis')
+  const [articles, visits] = await screen.findAllByRole('listitem')
+  expect(articles).toHaveTextContent('25 %')
+  expect(articles).toHaveTextContent('Факт: 1 · План: 4')
+  expect(visits).toHaveTextContent('Факт: 7')
+  expect(visits).not.toHaveTextContent('%')
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')

@@ -104,6 +104,11 @@ const TEXT = {
   workshop: ['Воркшоп', 'Workshop'],
   participants: ['Учасників', 'Participants'],
   materials: ['Матеріали', 'Materials'],
+  kpis: ['Показники', 'Indicators'],
+  noKpis: ['Показників ще немає.', 'No indicators yet.'],
+  fact: ['Факт', 'Actual'],
+  plan: ['План', 'Planned'],
+  byPackage: ['Виконання результатів за робочими пакетами', 'Deliverables completed by work package'],
 } satisfies Record<string, [string, string]>
 
 export type TextKey = keyof typeof TEXT

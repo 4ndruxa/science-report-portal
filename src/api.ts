@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import type {
+  Kpi,
   NewPublication,
   NewsItem,
   Project,
@@ -82,6 +83,12 @@ export async function addPublication(publication: NewPublication) {
 
 export async function getEvents(): Promise<ProjectEvent[]> {
   const { data, error } = await db().from('events').select('*')
+  if (error) throw error
+  return data
+}
+
+export async function getKpis(): Promise<Kpi[]> {
+  const { data, error } = await db().from('kpis').select('*').order('position')
   if (error) throw error
   return data
 }
