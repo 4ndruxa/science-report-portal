@@ -95,6 +95,15 @@ const TEXT = {
     'Додавати публікації можуть користувачі з роллю.',
     'Only users with a role can add publications.',
   ],
+  events: ['Заходи', 'Events'],
+  upcoming: ['Майбутні', 'Upcoming'],
+  past: ['Минулі', 'Past'],
+  noEvents: ['Заходів ще немає.', 'No events yet.'],
+  conference: ['Конференція', 'Conference'],
+  seminar: ['Семінар', 'Seminar'],
+  workshop: ['Воркшоп', 'Workshop'],
+  participants: ['Учасників', 'Participants'],
+  materials: ['Матеріали', 'Materials'],
 } satisfies Record<string, [string, string]>
 
 export type TextKey = keyof typeof TEXT
