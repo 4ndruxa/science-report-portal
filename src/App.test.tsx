@@ -15,18 +15,24 @@ const open = (path: string) =>
   )
 
 beforeEach(() => {
+  localStorage.clear()
   vi.mocked(api.getUser).mockResolvedValue(null)
   vi.mocked(api.getProject).mockResolvedValue({
     title_uk: 'Семантичний пошук',
     title_en: 'Semantic Search',
     number: '01',
     funder_uk: 'МОН України',
+    funder_en: 'MES of Ukraine',
     program_uk: 'НДР',
+    program_en: 'Research',
     starts_on: '2026-01-01',
     ends_on: '2027-12-31',
     abstract_uk: 'Текст анотації',
+    abstract_en: 'Abstract text',
     goal_uk: 'Текст мети',
+    goal_en: 'Goal text',
     tasks_uk: ['Перше завдання', 'Друге завдання'],
+    tasks_en: ['First', 'Second'],
   })
 })
 
@@ -39,7 +45,13 @@ test('US-01: головна показує паспорт проєкту', async
 })
 
 test('US-02: команда з ORCID і без нього', async () => {
-  const member = { role_uk: 'Виконавець', affiliation_uk: 'ЗУНУ' }
+  const member = {
+    name_en: 'Name',
+    role_uk: 'Виконавець',
+    role_en: 'Researcher',
+    affiliation_uk: 'ЗУНУ',
+    affiliation_en: 'WUNU',
+  }
   vi.mocked(api.getTeam).mockResolvedValue([
     { id: 1, name_uk: 'Перший', orcid: '0000-0002-1825-0097', ...member },
     { id: 2, name_uk: 'Другий', orcid: null, ...member },
@@ -55,7 +67,14 @@ test('US-02: команда з ORCID і без нього', async () => {
 
 test('US-03: новини з датою', async () => {
   vi.mocked(api.getNews).mockResolvedValue([
-    { id: 1, title_uk: 'Запуск', body_uk: 'Текст', published_on: '2026-09-01' },
+    {
+      id: 1,
+      title_uk: 'Запуск',
+      title_en: 'Launch',
+      body_uk: 'Текст',
+      body_en: 'Text',
+      published_on: '2026-09-01',
+    },
   ])
   open('/news')
   expect(await screen.findByRole('heading', { name: 'Запуск' })).toBeInTheDocument()
@@ -94,6 +113,27 @@ test('US-07: хибний пароль не уточнює, що саме неп
 test('US-07: гостя з кабінету перенаправлено на вхід', async () => {
   open('/cabinet')
   expect(await screen.findByRole('heading', { name: 'Вхід' })).toBeInTheDocument()
+})
+
+test('US-06: мова перемикається на тій самій сторінці й запам’ятовується', async () => {
+  vi.mocked(api.getNews).mockResolvedValue([
+    {
+      id: 1,
+      title_uk: 'Запуск',
+      title_en: 'Launch',
+      body_uk: 'Текст',
+      body_en: 'Text',
+      published_on: '2026-09-01',
+    },
+  ])
+  const { unmount } = open('/news')
+  await screen.findByRole('heading', { name: 'Запуск' })
+  await userEvent.click(screen.getByRole('button', { name: 'EN' }))
+  expect(screen.getByRole('heading', { name: 'News' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Launch' })).toBeInTheDocument()
+  unmount()
+  open('/news')
+  expect(screen.getByRole('heading', { name: 'News' })).toBeInTheDocument()
 })
 
 test('помилка бази не ламає сторінку', async () => {

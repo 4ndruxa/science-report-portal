@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useI18n } from './i18n'
 
 interface Props<T> {
   /** Функція має бути сталою (оголошеною поза компонентом), інакше запит повторюватиметься */
@@ -8,6 +9,7 @@ interface Props<T> {
 
 /** Завантажує дані та показує стан очікування або помилки */
 export function Load<T>({ from, children }: Props<T>) {
+  const { t } = useI18n()
   const [state, setState] = useState<{ data?: T; failed?: boolean }>({})
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function Load<T>({ from, children }: Props<T>) {
     }
   }, [from])
 
-  if (state.failed) return <p role="alert">Не вдалося завантажити дані. Оновіть сторінку трохи пізніше.</p>
-  if (state.data === undefined) return <p role="status">Завантаження…</p>
+  if (state.failed) return <p role="alert">{t('loadFailed')}</p>
+  if (state.data === undefined) return <p role="status">{t('loading')}</p>
   return children(state.data)
 }

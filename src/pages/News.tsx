@@ -1,25 +1,27 @@
 import { getNews } from '../api'
 import { formatDate } from '../format'
+import { useI18n } from '../i18n'
 import { Load } from '../Load'
 
 export function News() {
+  const { t, pick } = useI18n()
   return (
     <>
-      <h1>Новини</h1>
+      <h1>{t('news')}</h1>
       <Load from={getNews}>
         {(news) =>
           news.length ? (
             news.map((n) => (
               <article key={n.id}>
-                <h2>{n.title_uk}</h2>
+                <h2>{pick(n, 'title')}</h2>
                 <time className="muted" dateTime={n.published_on}>
                   {formatDate(n.published_on)}
                 </time>
-                <p>{n.body_uk}</p>
+                <p>{pick(n, 'body')}</p>
               </article>
             ))
           ) : (
-            <p>Новин поки немає.</p>
+            <p>{t('noNews')}</p>
           )
         }
       </Load>

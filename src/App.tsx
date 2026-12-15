@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { AuthProvider, RequireUser, useAuth } from './auth'
+import { I18nProvider, LangSwitch, useI18n } from './i18n'
 import { Cabinet } from './pages/Cabinet'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
@@ -8,21 +9,34 @@ import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
 
 function AccountLink() {
+  const { t } = useI18n()
   const { user } = useAuth()
-  return user ? <NavLink to="/cabinet">Кабінет</NavLink> : <NavLink to="/login">Увійти</NavLink>
+  return user ? <NavLink to="/cabinet">{t('cabinet')}</NavLink> : <NavLink to="/login">{t('login')}</NavLink>
 }
 
 export function App() {
   return (
-    <AuthProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <Layout />
+      </AuthProvider>
+    </I18nProvider>
+  )
+}
+
+function Layout() {
+  const { t } = useI18n()
+  return (
+    <>
       <header className="site-header">
         <span className="brand">Science Reporting Portal</span>
-        <nav aria-label="Головне меню">
-          <NavLink to="/">Про проєкт</NavLink>
-          <NavLink to="/team">Команда</NavLink>
-          <NavLink to="/news">Новини</NavLink>
+        <nav aria-label={t('menu')}>
+          <NavLink to="/">{t('home')}</NavLink>
+          <NavLink to="/team">{t('team')}</NavLink>
+          <NavLink to="/news">{t('news')}</NavLink>
           <AccountLink />
         </nav>
+        <LangSwitch />
       </header>
       <main>
         <Routes>
@@ -41,7 +55,7 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <footer>Навчальний проєкт. Дані наукового проєкту умовні.</footer>
-    </AuthProvider>
+      <footer>{t('footer')}</footer>
+    </>
   )
 }
