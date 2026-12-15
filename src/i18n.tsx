@@ -53,6 +53,15 @@ const TEXT = {
   ],
   manager_can: ['Може змінювати всі дані проєкту.', 'Can edit all project data.'],
   member_can: ['Може додавати публікації та змінювати свої.', 'Can add publications and edit their own.'],
+  packages: ['Робочі пакети', 'Work packages'],
+  noPackages: ['Робочих пакетів ще немає.', 'No work packages yet.'],
+  planned: ['Заплановано', 'Planned'],
+  in_progress: ['В роботі', 'In progress'],
+  done: ['Виконано', 'Done'],
+  overdue: ['Прострочено', 'Overdue'],
+  result: ['Результат', 'Deliverable'],
+  due: ['Термін', 'Due'],
+  status: ['Статус', 'Status'],
 } satisfies Record<string, [string, string]>
 
 export type TextKey = keyof typeof TEXT

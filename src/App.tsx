@@ -5,6 +5,7 @@ import { Cabinet } from './pages/Cabinet'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { News } from './pages/News'
+import { Packages } from './pages/Packages'
 import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
 
@@ -33,6 +34,7 @@ function Layout() {
         <nav aria-label={t('menu')}>
           <NavLink to="/">{t('home')}</NavLink>
           <NavLink to="/team">{t('team')}</NavLink>
+          <NavLink to="/packages">{t('packages')}</NavLink>
           <NavLink to="/news">{t('news')}</NavLink>
           <AccountLink />
         </nav>
@@ -52,6 +54,7 @@ function Layout() {
               </RequireUser>
             }
           />
+          <Route path="/packages" element={<Packages />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

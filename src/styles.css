@@ -159,3 +159,25 @@ button:disabled {
   border-color: var(--ink);
   color: #fff;
 }
+.package {
+  margin-bottom: 16px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 8px 8px 8px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.warn {
+  color: #b42318;
+}
