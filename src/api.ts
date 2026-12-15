@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { NewsItem, Project, TeamMember } from './types'
+import type { NewsItem, Project, TeamMember, User } from './types'
 
 function db() {
   if (!supabase) throw new Error('Базу даних не підключено')
@@ -22,4 +22,27 @@ export async function getNews(): Promise<NewsItem[]> {
   const { data, error } = await db().from('news').select('*').order('published_on', { ascending: false })
   if (error) throw error
   return data
+}
+
+export async function getUser(): Promise<User | null> {
+  if (!supabase) return null
+  const { data } = await supabase.auth.getSession()
+  const user = data.session?.user
+  if (!user) return null
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle()
+  if (error) throw error
+  return { email: user.email ?? '', role: profile?.role ?? null }
+}
+
+export async function signIn(email: string, password: string) {
+  const { error } = await db().auth.signInWithPassword({ email, password })
+  if (error) throw error
+}
+
+export async function signOut() {
+  await db().auth.signOut()
 }
