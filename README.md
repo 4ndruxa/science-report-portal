@@ -11,3 +11,13 @@
 - [Архітектура](docs/architecture.md)
 - [Робоча угода](docs/working-agreement.md)
 - [DoR і DoD](docs/definition-of-done.md)
+
+## Запуск
+
+Потрібен Node.js 22 або новіший.
+
+1. `npm ci`
+2. Скопіювати `.env.example` у `.env.local` і вписати адресу та публічний ключ Supabase.
+3. `npm run dev`
+
+Перевірки перед комітом: `npm run lint`, `npm test`, `npm run build`.
