@@ -258,6 +258,32 @@ test('US-20: виконавцю зведення недоступне', async ()
   expect(await screen.findByText(/доступне керівнику/)).toBeInTheDocument()
 })
 
+test('US-10: файл є лише в поданого звіту', async () => {
+  const report = { kind: 'interim' as const, file_url: 'https://example.com/r.pdf' }
+  vi.mocked(api.getReports).mockResolvedValue([
+    {
+      id: 2,
+      period_start: '2026-07-01',
+      period_end: '2026-12-31',
+      status: 'draft',
+      submitted_on: null,
+      ...report,
+    },
+    {
+      id: 1,
+      period_start: '2026-01-01',
+      period_end: '2026-06-30',
+      status: 'submitted',
+      submitted_on: '2026-07-10',
+      ...report,
+    },
+  ])
+  open('/reports')
+  expect(await screen.findByText('Подано 10.07.2026')).toBeInTheDocument()
+  expect(screen.getByText('Готується')).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: 'PDF' })).toHaveLength(1)
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')

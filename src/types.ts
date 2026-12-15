@@ -99,3 +99,13 @@ export interface Kpi {
   plan: number | null
   fact: number
 }
+
+export interface Report {
+  id: number
+  kind: 'interim' | 'final'
+  period_start: string
+  period_end: string
+  status: 'draft' | 'submitted'
+  submitted_on: string | null
+  file_url: string | null
+}
