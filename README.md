@@ -6,6 +6,8 @@
 
 **Стек:** React, TypeScript, Vite, Supabase, GitHub Pages.
 
+- [Дошка проєкту](https://github.com/users/4ndruxa/projects/1)
+- [Карта історій](docs/design/карта-історій.svg) і [прототипи](docs/design)
 - [Архітектура](docs/architecture.md)
 - [Робоча угода](docs/working-agreement.md)
 - [DoR і DoD](docs/definition-of-done.md)
