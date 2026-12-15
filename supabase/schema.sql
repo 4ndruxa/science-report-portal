@@ -47,8 +47,9 @@ create table deliverables (
 create table publications (
   id int generated always as identity primary key,
   title text not null check (title <> ''), authors text not null check (authors <> ''),
-  venue text, year int not null check (year between 1990 and 2100),
-  published_on date,
+  venue text,
+  published_on date not null check (published_on between '1990-01-01' and '2100-12-31'),
+  year int generated always as (extract(year from published_on)::int) stored, -- рік завжди відповідає даті
   doi text, kind text not null check (kind in ('article', 'thesis', 'monograph')),
   indexing text not null default 'none' check (indexing in ('scopus', 'wos', 'professional', 'none')),
   created_by uuid references auth.users on delete set null default auth.uid(),
@@ -115,6 +116,8 @@ create policy "виконавець додає" on publications for insert to au
   with check (has_role(array['member']::app_role[]) and created_by = auth.uid());
 create policy "виконавець змінює свої" on publications for update to authenticated
   using (has_role(array['member']::app_role[]) and created_by = auth.uid()) with check (created_by = auth.uid());
+create policy "виконавець видаляє свої" on publications for delete to authenticated
+  using (has_role(array['member']::app_role[]) and created_by = auth.uid());
 
 alter table profiles enable row level security;
 revoke all on profiles from anon, authenticated;

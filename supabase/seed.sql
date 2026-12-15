@@ -16,12 +16,12 @@ insert into team_members (name_uk, name_en, role_uk, role_en, affiliation_uk, af
   ('Учасник 2 (умовний)', 'Member 2 (fictional)', 'Відповідальний виконавець', 'Lead researcher', 'ЗУНУ, кафедра комп’ютерних наук', 'WUNU, Department of Computer Science', 2),
   ('Учасник 3 (умовний)', 'Member 3 (fictional)', 'Виконавець, розробник', 'Researcher, developer', 'ЗУНУ, кафедра комп’ютерних наук', 'WUNU, Department of Computer Science', 3);
 
-insert into work_packages values
+insert into work_packages (code, title_uk, title_en, starts_on, ends_on) values
   ('WP1', 'Аналіз методів і вимог', 'Review of methods and requirements', '2026-01-01', '2026-06-30'),
   ('WP2', 'Набір даних і моделі', 'Dataset and models', '2026-04-01', '2026-12-31'),
   ('WP3', 'Програмний прототип', 'Software prototype', '2026-09-01', '2027-08-31'),
   ('WP4', 'Апробація та поширення', 'Pilot study and dissemination', '2026-12-01', '2027-12-31');
-insert into deliverables values
+insert into deliverables (code, wp, title_uk, title_en, due_on, status) values
   ('D1.1', 'WP1', 'Огляд методів', 'Review of methods', '2026-03-31', 'done'),
   ('D1.2', 'WP1', 'Вимоги до системи', 'System requirements', '2026-06-30', 'done'),
   ('D2.1', 'WP2', 'Опис набору даних', 'Dataset description', '2026-08-31', 'done'),
