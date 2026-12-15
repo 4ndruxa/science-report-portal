@@ -62,6 +62,20 @@ const TEXT = {
   result: ['Результат', 'Deliverable'],
   due: ['Термін', 'Due'],
   status: ['Статус', 'Status'],
+  publications: ['Публікації', 'Publications'],
+  year: ['Рік', 'Year'],
+  indexing: ['Індексація', 'Indexing'],
+  all: ['Усі', 'All'],
+  found: ['Знайдено', 'Found'],
+  nothingFound: ['Нічого не знайдено.', 'Nothing found.'],
+  resetFilters: ['Скинути фільтри', 'Reset filters'],
+  article: ['Стаття', 'Article'],
+  thesis: ['Тези', 'Conference abstract'],
+  monograph: ['Монографія', 'Monograph'],
+  scopus: ['Scopus', 'Scopus'],
+  wos: ['Web of Science', 'Web of Science'],
+  professional: ['Фахове видання', 'National professional journal'],
+  none: ['Без індексації', 'Not indexed'],
 } satisfies Record<string, [string, string]>
 
 export type TextKey = keyof typeof TEXT

@@ -157,6 +157,28 @@ test('US-04: прострочений результат позначено те
   expect(screen.getByRole('row', { name: /D1.2/ })).toHaveTextContent('Прострочено')
 })
 
+const publication = {
+  id: 1,
+  title: 'Пошук за змістом',
+  authors: 'Автор А.',
+  venue: 'Журнал',
+  published_on: '2026-05-01',
+  year: 2026,
+  doi: null,
+  kind: 'article' as const,
+  indexing: 'scopus' as const,
+}
+
+test('US-05: фільтр без збігів і скидання', async () => {
+  vi.mocked(api.getPublications).mockResolvedValue([publication])
+  open('/publications')
+  expect(await screen.findByText('Знайдено: 1')).toBeInTheDocument()
+  await userEvent.selectOptions(screen.getByLabelText('Індексація'), 'wos')
+  expect(screen.getByText('Нічого не знайдено.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Скинути фільтри' }))
+  expect(screen.getByRole('heading', { name: 'Пошук за змістом' })).toBeInTheDocument()
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')
