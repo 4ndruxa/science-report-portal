@@ -21,3 +21,12 @@
 3. `npm run dev`
 
 Перевірки перед комітом: `npm run lint`, `npm test`, `npm run build`.
+
+## База даних
+
+Файли запускають у Supabase → SQL Editor, кожен один раз.
+
+- Нова база: `supabase/schema.sql`, потім `seed.sql` і `seed-results.sql`.
+- Наявна база: файли з `supabase/updates` за номером.
+
+Змінюючи базу, оновіть `schema.sql` і додайте файл у `supabase/updates` у тому самому PR.
