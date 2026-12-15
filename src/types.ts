@@ -25,3 +25,11 @@ export interface NewsItem {
   body_uk: string
   published_on: string
 }
+
+export type Role = 'admin' | 'manager' | 'member'
+
+export interface User {
+  email: string
+  /** null — обліковий запис є, але роль ще не призначено */
+  role: Role | null
+}

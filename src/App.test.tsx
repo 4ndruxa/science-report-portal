@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, test, vi } from 'vitest'
 import * as api from './api'
@@ -14,6 +15,7 @@ const open = (path: string) =>
   )
 
 beforeEach(() => {
+  vi.mocked(api.getUser).mockResolvedValue(null)
   vi.mocked(api.getProject).mockResolvedValue({
     title_uk: 'Семантичний пошук',
     title_en: 'Semantic Search',
@@ -64,6 +66,34 @@ test('US-03: порожня стрічка', async () => {
   vi.mocked(api.getNews).mockResolvedValue([])
   open('/news')
   expect(await screen.findByText('Новин поки немає.')).toBeInTheDocument()
+})
+
+async function fillLogin() {
+  await userEvent.type(screen.getByLabelText('Пошта'), 'a@example.com')
+  await userEvent.type(screen.getByLabelText('Пароль'), 'secret')
+  await userEvent.click(screen.getByRole('button', { name: 'Увійти' }))
+}
+
+test('US-07: успішний вхід веде в кабінет із роллю', async () => {
+  vi.mocked(api.signIn).mockResolvedValue()
+  open('/login')
+  await screen.findByRole('heading', { name: 'Вхід' })
+  vi.mocked(api.getUser).mockResolvedValue({ email: 'a@example.com', role: 'member' })
+  await fillLogin()
+  expect(await screen.findByRole('heading', { name: 'Кабінет' })).toBeInTheDocument()
+  expect(screen.getByText('Виконавець')).toBeInTheDocument()
+})
+
+test('US-07: хибний пароль не уточнює, що саме неправильне', async () => {
+  vi.mocked(api.signIn).mockRejectedValue(new Error('Invalid login credentials'))
+  open('/login')
+  await fillLogin()
+  expect(await screen.findByRole('alert')).toHaveTextContent('Перевірте пошту й пароль')
+})
+
+test('US-07: гостя з кабінету перенаправлено на вхід', async () => {
+  open('/cabinet')
+  expect(await screen.findByRole('heading', { name: 'Вхід' })).toBeInTheDocument()
 })
 
 test('помилка бази не ламає сторінку', async () => {
