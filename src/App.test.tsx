@@ -136,6 +136,27 @@ test('US-06: мова перемикається на тій самій стор
   expect(screen.getByRole('heading', { name: 'News' })).toBeInTheDocument()
 })
 
+test('US-04: прострочений результат позначено текстом', async () => {
+  const d = { title_uk: 'Огляд', title_en: 'Review' }
+  vi.mocked(api.getWorkPackages).mockResolvedValue([
+    {
+      code: 'WP1',
+      title_uk: 'Аналіз',
+      title_en: 'Analysis',
+      starts_on: '2020-01-01',
+      ends_on: '2020-06-30',
+      deliverables: [
+        { code: 'D1.1', due_on: '2020-03-01', status: 'done', ...d },
+        { code: 'D1.2', due_on: '2020-06-30', status: 'in_progress', ...d },
+      ],
+    },
+  ])
+  open('/packages')
+  expect(await screen.findByRole('heading', { name: 'WP1. Аналіз' })).toBeInTheDocument()
+  expect(screen.getByRole('row', { name: /D1.1/ })).toHaveTextContent('Виконано')
+  expect(screen.getByRole('row', { name: /D1.2/ })).toHaveTextContent('Прострочено')
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')

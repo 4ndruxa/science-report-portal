@@ -43,3 +43,22 @@ export interface User {
   /** null — обліковий запис є, але роль ще не призначено */
   role: Role | null
 }
+
+export type DeliverableStatus = 'planned' | 'in_progress' | 'done'
+
+export interface Deliverable {
+  code: string
+  title_uk: string
+  title_en: string
+  due_on: string
+  status: DeliverableStatus
+}
+
+export interface WorkPackage {
+  code: string
+  title_uk: string
+  title_en: string
+  starts_on: string
+  ends_on: string
+  deliverables: Deliverable[]
+}
