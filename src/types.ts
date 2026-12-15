@@ -10,3 +10,11 @@ export interface Project {
   goal_uk: string
   tasks_uk: string[]
 }
+
+export interface TeamMember {
+  id: number
+  name_uk: string
+  role_uk: string
+  affiliation_uk: string
+  orcid: string | null
+}
