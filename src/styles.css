@@ -222,3 +222,13 @@ th {
   background: var(--accent);
   border-radius: 5px;
 }
+@media print {
+  .site-header,
+  footer,
+  .no-print {
+    display: none;
+  }
+  main {
+    padding: 0;
+  }
+}
