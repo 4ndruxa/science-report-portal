@@ -36,6 +36,21 @@ test('US-01: головна показує паспорт проєкту', async
   expect(screen.getByText('01.01.2026 — 31.12.2027')).toBeInTheDocument()
 })
 
+test('US-02: команда з ORCID і без нього', async () => {
+  const member = { role_uk: 'Виконавець', affiliation_uk: 'ЗУНУ' }
+  vi.mocked(api.getTeam).mockResolvedValue([
+    { id: 1, name_uk: 'Перший', orcid: '0000-0002-1825-0097', ...member },
+    { id: 2, name_uk: 'Другий', orcid: null, ...member },
+  ])
+  open('/team')
+  expect(await screen.findByText('Другий')).toBeInTheDocument()
+  expect(screen.getAllByText(/ORCID/)).toHaveLength(1)
+  expect(screen.getByRole('link', { name: '0000-0002-1825-0097' })).toHaveAttribute(
+    'href',
+    'https://orcid.org/0000-0002-1825-0097',
+  )
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')

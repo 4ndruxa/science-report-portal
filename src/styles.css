@@ -95,3 +95,18 @@ dd {
   margin: 0;
   font-weight: 600;
 }
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.card p {
+  margin: 4px 0;
+}
