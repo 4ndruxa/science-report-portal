@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { NewsItem, Project, TeamMember, User, WorkPackage } from './types'
+import type { NewsItem, Project, Publication, TeamMember, User, WorkPackage } from './types'
 
 function db() {
   if (!supabase) throw new Error('Базу даних не підключено')
@@ -53,6 +53,15 @@ export async function getWorkPackages(): Promise<WorkPackage[]> {
     .select('*, deliverables(*)')
     .order('code')
     .order('code', { referencedTable: 'deliverables' })
+  if (error) throw error
+  return data
+}
+
+export async function getPublications(): Promise<Publication[]> {
+  const { data, error } = await db()
+    .from('publications')
+    .select('*')
+    .order('published_on', { ascending: false })
   if (error) throw error
   return data
 }

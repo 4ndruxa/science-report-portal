@@ -6,6 +6,7 @@ import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { News } from './pages/News'
 import { Packages } from './pages/Packages'
+import { Publications } from './pages/Publications'
 import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
 
@@ -35,6 +36,7 @@ function Layout() {
           <NavLink to="/">{t('home')}</NavLink>
           <NavLink to="/team">{t('team')}</NavLink>
           <NavLink to="/packages">{t('packages')}</NavLink>
+          <NavLink to="/publications">{t('publications')}</NavLink>
           <NavLink to="/news">{t('news')}</NavLink>
           <AccountLink />
         </nav>
@@ -55,6 +57,7 @@ function Layout() {
             }
           />
           <Route path="/packages" element={<Packages />} />
+          <Route path="/publications" element={<Publications />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

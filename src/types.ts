@@ -62,3 +62,22 @@ export interface WorkPackage {
   ends_on: string
   deliverables: Deliverable[]
 }
+
+export type PublicationKind = 'article' | 'thesis' | 'monograph'
+export type Indexing = 'scopus' | 'wos' | 'professional' | 'none'
+
+export interface NewPublication {
+  title: string
+  authors: string
+  venue: string | null
+  published_on: string
+  doi: string | null
+  kind: PublicationKind
+  indexing: Indexing
+}
+
+export interface Publication extends NewPublication {
+  id: number
+  /** Обчислює база з дати публікації */
+  year: number
+}
