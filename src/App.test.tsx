@@ -284,6 +284,26 @@ test('US-10: файл є лише в поданого звіту', async () => {
   expect(screen.getAllByRole('link', { name: 'PDF' })).toHaveLength(1)
 })
 
+test('US-30: пошук у публікаціях і новинах', async () => {
+  vi.mocked(api.getPublications).mockResolvedValue([publication])
+  vi.mocked(api.getNews).mockResolvedValue([
+    {
+      id: 1,
+      title_uk: 'Запуск пошуку',
+      title_en: 'Launch',
+      body_uk: 'Текст',
+      body_en: 'Text',
+      published_on: '2026-09-01',
+    },
+  ])
+  open('/search')
+  const input = await screen.findByLabelText(/Слово з назви/)
+  await userEvent.type(input, 'пошук')
+  expect(screen.getByText('Знайдено: 2')).toBeInTheDocument()
+  await userEvent.type(input, 'xyz')
+  expect(screen.getByText('Нічого не знайдено.')).toBeInTheDocument()
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')
