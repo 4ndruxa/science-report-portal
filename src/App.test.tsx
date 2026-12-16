@@ -232,6 +232,32 @@ test('US-09: план, факт і відсоток; без плану лише 
   expect(visits).not.toHaveTextContent('%')
 })
 
+test('US-20: керівник формує зведення, порожній період дає повідомлення', async () => {
+  vi.mocked(api.getUser).mockResolvedValue({ email: 'a@example.com', role: 'manager' })
+  vi.mocked(api.getPublications).mockResolvedValue([publication])
+  vi.mocked(api.getEvents).mockResolvedValue([])
+  vi.mocked(api.getWorkPackages).mockResolvedValue([])
+  open('/summary')
+  const from = await screen.findByLabelText('Від')
+  const build = screen.getByRole('button', { name: 'Сформувати' })
+  await userEvent.click(build)
+  expect(screen.getByRole('alert')).toHaveTextContent('Вкажіть обидві дати')
+  await userEvent.type(from, '2026-01-01')
+  await userEvent.type(screen.getByLabelText('До'), '2026-06-30')
+  await userEvent.click(build)
+  expect(await screen.findByRole('heading', { name: 'Публікації: 1' })).toBeInTheDocument()
+  await userEvent.clear(from)
+  await userEvent.type(from, '2026-06-01')
+  await userEvent.click(build)
+  expect(await screen.findByText('За цей період даних немає.')).toBeInTheDocument()
+})
+
+test('US-20: виконавцю зведення недоступне', async () => {
+  vi.mocked(api.getUser).mockResolvedValue({ email: 'a@example.com', role: 'member' })
+  open('/summary')
+  expect(await screen.findByText(/доступне керівнику/)).toBeInTheDocument()
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')

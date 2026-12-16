@@ -10,6 +10,7 @@ import { Publications } from './pages/Publications'
 import { NewPublicationPage } from './pages/NewPublicationPage'
 import { Events } from './pages/Events'
 import { Kpis } from './pages/Kpis'
+import { SummaryPage } from './pages/SummaryPage'
 import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
 
@@ -73,6 +74,14 @@ function Layout() {
           />
           <Route path="/events" element={<Events />} />
           <Route path="/kpis" element={<Kpis />} />
+          <Route
+            path="/summary"
+            element={
+              <RequireUser>
+                <SummaryPage />
+              </RequireUser>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

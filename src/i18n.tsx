@@ -109,6 +109,21 @@ const TEXT = {
   fact: ['Факт', 'Actual'],
   plan: ['План', 'Planned'],
   byPackage: ['Виконання результатів за робочими пакетами', 'Deliverables completed by work package'],
+  summary: ['Зведення за період', 'Summary for a period'],
+  from: ['Від', 'From'],
+  to: ['До', 'To'],
+  build: ['Сформувати', 'Build'],
+  badPeriod: [
+    'Вкажіть обидві дати; початок не пізніше завершення.',
+    'Enter both dates; the start must not be after the end.',
+  ],
+  noData: ['За цей період даних немає.', 'No data for this period.'],
+  completed: ['Виконані результати (за плановим терміном)', 'Completed deliverables (by due date)'],
+  print: ['Друк або PDF', 'Print or PDF'],
+  managersOnly: [
+    'Зведення доступне керівнику та адміністратору.',
+    'The summary is available to managers and administrators.',
+  ],
 } satisfies Record<string, [string, string]>
 
 export type TextKey = keyof typeof TEXT

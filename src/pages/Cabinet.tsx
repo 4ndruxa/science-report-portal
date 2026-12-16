@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { signOut } from '../api'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
@@ -16,6 +17,11 @@ export function Cabinet() {
         </p>
       ) : (
         <p>{t('noRole')}</p>
+      )}
+      {(user.role === 'admin' || user.role === 'manager') && (
+        <p>
+          <Link to="/summary">{t('summary')}</Link>
+        </p>
       )}
       <button onClick={() => void signOut().then(refresh)}>{t('signOut')}</button>
     </>
