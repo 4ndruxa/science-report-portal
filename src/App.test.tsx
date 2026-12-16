@@ -384,6 +384,37 @@ test('US-30: пошук у публікаціях і новинах', async () =
   expect(screen.getByText('Нічого не знайдено.')).toBeInTheDocument()
 })
 
+test('US-28: посилання «Перейти до вмісту» перше і не змінює сторінку', async () => {
+  open('/login')
+  await userEvent.tab()
+  expect(screen.getByRole('link', { name: 'Перейти до вмісту' })).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  expect(screen.getByRole('main')).toHaveFocus()
+  expect(screen.getByRole('heading', { name: 'Вхід' })).toBeInTheDocument()
+})
+
+test('US-28: назва вкладки відповідає сторінці й мові', async () => {
+  open('/login')
+  expect(document.title).toBe('Вхід — Science Reporting Portal')
+  await userEvent.click(screen.getByRole('button', { name: 'EN' }))
+  expect(document.title).toBe('Sign in — Science Reporting Portal')
+  await userEvent.click(screen.getByRole('link', { name: 'Work packages' }))
+  expect(document.title).toBe('Work packages — Science Reporting Portal')
+})
+
+test('US-28: фокус не губиться після помилки у формі та скидання фільтрів', async () => {
+  vi.mocked(api.getUser).mockResolvedValue({ email: 'a@example.com', role: 'member' })
+  vi.mocked(api.getPublications).mockResolvedValue([publication])
+  const { unmount } = open('/publications/new')
+  await userEvent.type(await screen.findByLabelText('Назва'), 'Назва{Enter}')
+  expect(screen.getByLabelText('Автори')).toHaveFocus()
+  unmount()
+  open('/publications')
+  await userEvent.selectOptions(await screen.findByLabelText('Індексація'), 'wos')
+  await userEvent.click(screen.getByRole('button', { name: 'Скинути фільтри' }))
+  expect(screen.getByLabelText('Рік')).toHaveFocus()
+})
+
 test('помилка бази не ламає сторінку', async () => {
   vi.mocked(api.getProject).mockRejectedValue(new Error('немає зв’язку'))
   open('/')

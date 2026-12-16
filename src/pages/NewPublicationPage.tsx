@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { addPublication } from '../api'
 import { useAuth } from '../auth'
@@ -27,6 +27,12 @@ export function NewPublicationPage() {
   const [errors, setErrors] = useState<Errors>({})
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+
+  // Після невдалої перевірки фокус іде на перше хибне поле, і програма екранного читання озвучує помилку
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [errors])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -74,7 +80,7 @@ export function NewPublicationPage() {
     <>
       <h1>{t('addPublication')}</h1>
       {user?.role ? (
-        <form className="form" onSubmit={submit} noValidate>
+        <form className="form" ref={form} onSubmit={submit} noValidate>
           {field('title', 'title', (p) => (
             <input {...p} />
           ))}

@@ -1,6 +1,7 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, RequireUser, useAuth } from './auth'
-import { I18nProvider, LangSwitch, useI18n } from './i18n'
+import { I18nProvider, LangSwitch, useI18n, type TextKey } from './i18n'
 import { Cabinet } from './pages/Cabinet'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
@@ -15,6 +16,24 @@ import { Reports } from './pages/Reports'
 import { Search } from './pages/Search'
 import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
+
+const SITE = 'Science Reporting Portal'
+
+const TITLES: Record<string, TextKey> = {
+  '/': 'home',
+  '/team': 'team',
+  '/packages': 'packages',
+  '/publications': 'publications',
+  '/publications/new': 'addPublication',
+  '/events': 'events',
+  '/kpis': 'kpis',
+  '/summary': 'summary',
+  '/reports': 'reports',
+  '/news': 'news',
+  '/search': 'search',
+  '/login': 'signInTitle',
+  '/cabinet': 'cabinet',
+}
 
 function AccountLink() {
   const { t } = useI18n()
@@ -34,10 +53,27 @@ export function App() {
 
 function Layout() {
   const { t } = useI18n()
+  const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  const title = t(TITLES[pathname] ?? 'notFound')
+  useEffect(() => {
+    document.title = `${title} — ${SITE}`
+  }, [title])
   return (
     <>
       <header className="site-header">
-        <span className="brand">Science Reporting Portal</span>
+        {/* Адреса після # належить маршрутизатору, тому замість href="#main" фокус переносимо самі */}
+        <Link
+          className="skip"
+          to={pathname}
+          onClick={(event) => {
+            event.preventDefault()
+            main.current?.focus()
+          }}
+        >
+          {t('skip')}
+        </Link>
+        <span className="brand">{SITE}</span>
         <nav aria-label={t('menu')}>
           <NavLink to="/">{t('home')}</NavLink>
           <NavLink to="/team">{t('team')}</NavLink>
@@ -52,7 +88,7 @@ function Layout() {
         </nav>
         <LangSwitch />
       </header>
-      <main>
+      <main ref={main} tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/team" element={<Team />} />
