@@ -11,6 +11,7 @@ import { NewPublicationPage } from './pages/NewPublicationPage'
 import { Events } from './pages/Events'
 import { Kpis } from './pages/Kpis'
 import { SummaryPage } from './pages/SummaryPage'
+import { Reports } from './pages/Reports'
 import { NotFound } from './pages/NotFound'
 import { Team } from './pages/Team'
 
@@ -43,6 +44,7 @@ function Layout() {
           <NavLink to="/publications">{t('publications')}</NavLink>
           <NavLink to="/events">{t('events')}</NavLink>
           <NavLink to="/kpis">{t('kpis')}</NavLink>
+          <NavLink to="/reports">{t('reports')}</NavLink>
           <NavLink to="/news">{t('news')}</NavLink>
           <AccountLink />
         </nav>
@@ -82,6 +84,7 @@ function Layout() {
               </RequireUser>
             }
           />
+          <Route path="/reports" element={<Reports />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -6,6 +6,7 @@ import type {
   Project,
   ProjectEvent,
   Publication,
+  Report,
   TeamMember,
   User,
   WorkPackage,
@@ -89,6 +90,12 @@ export async function getEvents(): Promise<ProjectEvent[]> {
 
 export async function getKpis(): Promise<Kpi[]> {
   const { data, error } = await db().from('kpis').select('*').order('position')
+  if (error) throw error
+  return data
+}
+
+export async function getReports(): Promise<Report[]> {
+  const { data, error } = await db().from('reports').select('*').order('period_start', { ascending: false })
   if (error) throw error
   return data
 }

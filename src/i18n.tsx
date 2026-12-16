@@ -124,6 +124,14 @@ const TEXT = {
     'Зведення доступне керівнику та адміністратору.',
     'The summary is available to managers and administrators.',
   ],
+  reports: ['Звіти', 'Reports'],
+  noReports: ['Звітів ще немає.', 'No reports yet.'],
+  period: ['Період', 'Period'],
+  file: ['Файл', 'File'],
+  interim: ['Проміжний', 'Interim'],
+  final: ['Заключний', 'Final'],
+  draft: ['Готується', 'In preparation'],
+  submitted: ['Подано', 'Submitted'],
 } satisfies Record<string, [string, string]>
 
 export type TextKey = keyof typeof TEXT
