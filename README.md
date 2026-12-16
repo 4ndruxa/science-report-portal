@@ -20,7 +20,7 @@
 2. Скопіювати `.env.example` у `.env.local` і вписати адресу та публічний ключ Supabase.
 3. `npm run dev`
 
-Перевірки перед комітом: `npm run lint`, `npm test`, `npm run build`.
+Перевірки перед комітом: `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e` (уперше — `npx playwright install chromium`).
 
 ## База даних
 
