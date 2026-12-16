@@ -55,7 +55,8 @@ export async function signIn(email: string, password: string) {
 }
 
 export async function signOut() {
-  await db().auth.signOut()
+  // local: сеанс у цьому браузері завершується навіть без зв’язку із сервером
+  await db().auth.signOut({ scope: 'local' })
 }
 
 export async function getWorkPackages(): Promise<WorkPackage[]> {

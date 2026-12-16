@@ -9,6 +9,7 @@ export function SummaryPage() {
   const { t } = useI18n()
   const { user } = useAuth()
   const [problem, setProblem] = useState<'badPeriod' | 'loadFailed' | null>(null)
+  const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ period: Period; summary: Summary } | null>(null)
 
   if (user?.role !== 'admin' && user?.role !== 'manager') return <p>{t('managersOnly')}</p>
@@ -20,6 +21,7 @@ export function SummaryPage() {
     setResult(null)
     if (!isPeriod(period)) return setProblem('badPeriod')
     setProblem(null)
+    setBusy(true)
     try {
       const [publications, events, packages] = await Promise.all([
         getPublications(),
@@ -29,6 +31,8 @@ export function SummaryPage() {
       setResult({ period, summary: summarize(period, { publications, events, packages }) })
     } catch {
       setProblem('loadFailed')
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -44,7 +48,9 @@ export function SummaryPage() {
           {t('to')}
           <input type="date" name="to" />
         </label>
-        <button>{t('build')}</button>
+        <button type="submit" disabled={busy}>
+          {t('build')}
+        </button>
       </form>
       {problem && <p role="alert">{t(problem)}</p>}
       {result && <Result {...result} />}
