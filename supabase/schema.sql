@@ -60,7 +60,8 @@ create table events (
   id int generated always as identity primary key,
   title_uk text not null, title_en text not null,
   kind text not null check (kind in ('conference', 'seminar', 'workshop')),
-  held_on date not null, participants int check (participants >= 0), url text
+  held_on date not null, participants int check (participants >= 0),
+  url text check (url ~* '^https?://')
 );
 
 create table reports (
@@ -68,7 +69,9 @@ create table reports (
   kind text not null check (kind in ('interim', 'final')),
   period_start date not null, period_end date not null check (period_end > period_start),
   status text not null default 'draft' check (status in ('draft', 'submitted')),
-  submitted_on date, file_url text
+  submitted_on date,
+  -- Читати таблицю можуть усі, тому файл чернетки тут не зберігаємо
+  file_url text check (file_url is null or (file_url ~* '^https?://' and status = 'submitted'))
 );
 
 create table kpis (
