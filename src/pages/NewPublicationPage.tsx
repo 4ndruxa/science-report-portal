@@ -126,7 +126,9 @@ export function NewPublicationPage() {
             </select>
           ))}
           {failed && <p role="alert">{t('saveFailed')}</p>}
-          <button disabled={busy}>{t('save')}</button>
+          <button type="submit" disabled={busy}>
+            {t('save')}
+          </button>
           <Link to="/publications">{t('cancel')}</Link>
         </form>
       ) : (
