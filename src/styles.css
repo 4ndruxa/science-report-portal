@@ -15,6 +15,17 @@ body {
     sans-serif;
   color: var(--ink);
   background: #fff;
+  overflow-wrap: break-word;
+}
+.skip {
+  position: absolute;
+  top: 8px;
+  left: -9999px;
+  padding: 8px 12px;
+  background: #fff;
+}
+.skip:focus {
+  left: 8px;
 }
 a {
   color: var(--accent);
@@ -177,6 +188,16 @@ th {
   color: var(--muted);
   font-size: 14px;
   font-weight: 400;
+}
+/* Довгі слова в назвах не мають розпирати таблицю на вузькому екрані */
+@media (max-width: 600px) {
+  table {
+    font-size: 14px;
+  }
+  td:first-child {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
 }
 .warn {
   color: #b42318;

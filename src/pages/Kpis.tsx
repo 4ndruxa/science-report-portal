@@ -13,7 +13,7 @@ export function Kpis() {
           kpis.length ? (
             <ul className="cards">
               {kpis.map((k) => (
-                <Indicator key={k.id} title={pick(k, 'title')} plan={k.plan} fact={k.fact} />
+                <Indicator key={k.id} heading="h2" title={pick(k, 'title')} plan={k.plan} fact={k.fact} />
               ))}
             </ul>
           ) : (
@@ -28,6 +28,7 @@ export function Kpis() {
             {packages.map((wp) => (
               <Indicator
                 key={wp.code}
+                heading="h3"
                 title={`${wp.code}. ${pick(wp, 'title')}`}
                 plan={wp.deliverables.length}
                 fact={wp.deliverables.filter((d) => d.status === 'done').length}
@@ -40,12 +41,19 @@ export function Kpis() {
   )
 }
 
-function Indicator({ title, plan, fact }: { title: string; plan: number | null; fact: number }) {
+interface IndicatorProps {
+  heading: 'h2' | 'h3'
+  title: string
+  plan: number | null
+  fact: number
+}
+
+function Indicator({ heading: Heading, title, plan, fact }: IndicatorProps) {
   const { t } = useI18n()
   const percent = kpiPercent({ plan, fact })
   return (
     <li className="card">
-      <h3>{title}</h3>
+      <Heading>{title}</Heading>
       {percent !== null && (
         <>
           <strong>{percent} %</strong>

@@ -12,7 +12,13 @@ export function SummaryPage() {
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ period: Period; summary: Summary } | null>(null)
 
-  if (user?.role !== 'admin' && user?.role !== 'manager') return <p>{t('managersOnly')}</p>
+  if (user?.role !== 'admin' && user?.role !== 'manager')
+    return (
+      <>
+        <h1>{t('summary')}</h1>
+        <p>{t('managersOnly')}</p>
+      </>
+    )
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getPublications } from '../api'
 import { useAuth } from '../auth'
@@ -30,7 +30,13 @@ function PublicationList({ list }: { list: Publication[] }) {
   const { t } = useI18n()
   const [filters, setFilters] = useState(NO_FILTERS)
   const shown = filterPublications(list, filters)
-  const reset = <button onClick={() => setFilters(NO_FILTERS)}>{t('resetFilters')}</button>
+  const year = useRef<HTMLSelectElement>(null)
+
+  function reset() {
+    setFilters(NO_FILTERS)
+    // Кнопка зникає разом із повідомленням, тож без цього фокус губиться
+    year.current?.focus()
+  }
 
   return (
     <>
@@ -38,6 +44,7 @@ function PublicationList({ list }: { list: Publication[] }) {
         <label>
           {t('year')}
           <select
+            ref={year}
             value={filters.year ?? ''}
             onChange={(e) => setFilters({ ...filters, year: e.target.value ? Number(e.target.value) : null })}
           >
@@ -86,7 +93,7 @@ function PublicationList({ list }: { list: Publication[] }) {
       ) : (
         <>
           <p>{t('nothingFound')}</p>
-          {reset}
+          <button onClick={reset}>{t('resetFilters')}</button>
         </>
       )}
     </>

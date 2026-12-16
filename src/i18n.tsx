@@ -8,6 +8,7 @@ const TEXT = {
   news: ['Новини', 'News'],
   login: ['Увійти', 'Sign in'],
   cabinet: ['Кабінет', 'Account'],
+  skip: ['Перейти до вмісту', 'Skip to content'],
   menu: ['Головне меню', 'Main menu'],
   language: ['Мова', 'Language'],
   footer: [
