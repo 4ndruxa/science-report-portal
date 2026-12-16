@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
-import { signIn } from '../api'
+import { getUser, signIn } from '../api'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 
@@ -19,6 +19,7 @@ export function Login() {
     setFailed(false)
     try {
       await signIn(String(form.get('email')), String(form.get('password')))
+      await getUser() // якщо профіль недоступний, покажемо помилку, а не порожню форму
       await refresh()
     } catch {
       setFailed(true)
@@ -40,7 +41,9 @@ export function Login() {
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
         {failed && <p role="alert">{t('signInFailed')}</p>}
-        <button disabled={busy}>{t('login')}</button>
+        <button type="submit" disabled={busy}>
+          {t('login')}
+        </button>
       </form>
     </>
   )

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -108,6 +108,15 @@ test('US-07: хибний пароль не уточнює, що саме неп
   open('/login')
   await fillLogin()
   expect(await screen.findByRole('alert')).toHaveTextContent('Перевірте пошту й пароль')
+})
+
+test('вхід: якщо профіль не завантажився, видно помилку', async () => {
+  vi.mocked(api.signIn).mockResolvedValue()
+  open('/login')
+  await screen.findByRole('heading', { name: 'Вхід' })
+  vi.mocked(api.getUser).mockRejectedValue(new Error('немає зв’язку'))
+  await fillLogin()
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
 })
 
 test('US-07: гостя з кабінету перенаправлено на вхід', async () => {
@@ -230,26 +239,92 @@ test('US-09: план, факт і відсоток; без плану лише 
   expect(articles).toHaveTextContent('Факт: 1 · План: 4')
   expect(visits).toHaveTextContent('Факт: 7')
   expect(visits).not.toHaveTextContent('%')
+  expect(articles.querySelector('.bar div')).toHaveStyle({ width: '25%' })
 })
 
-test('US-20: керівник формує зведення, порожній період дає повідомлення', async () => {
+test('US-09: у пакеті враховано лише виконані результати', async () => {
+  const d = { title_uk: 'Р', title_en: 'R', due_on: '2026-03-01' }
+  vi.mocked(api.getKpis).mockResolvedValue([])
+  vi.mocked(api.getWorkPackages).mockResolvedValue([
+    {
+      code: 'WP1',
+      title_uk: 'Аналіз',
+      title_en: 'Analysis',
+      starts_on: '2026-01-01',
+      ends_on: '2026-06-30',
+      deliverables: [
+        { code: 'D1', status: 'done', ...d },
+        { code: 'D2', status: 'planned', ...d },
+        { code: 'D3', status: 'planned', ...d },
+        { code: 'D4', status: 'in_progress', ...d },
+      ],
+    },
+  ])
+  open('/kpis')
+  expect(await screen.findByRole('listitem')).toHaveTextContent('Факт: 1 · План: 4')
+})
+
+const seminar = {
+  id: 1,
+  title_uk: 'Семінар 1',
+  title_en: 'Seminar 1',
+  kind: 'seminar' as const,
+  held_on: '2026-05-20',
+  participants: null,
+  url: null,
+}
+
+async function openSummary() {
   vi.mocked(api.getUser).mockResolvedValue({ email: 'a@example.com', role: 'manager' })
   vi.mocked(api.getPublications).mockResolvedValue([publication])
-  vi.mocked(api.getEvents).mockResolvedValue([])
-  vi.mocked(api.getWorkPackages).mockResolvedValue([])
+  vi.mocked(api.getEvents).mockResolvedValue([seminar])
+  vi.mocked(api.getWorkPackages).mockResolvedValue([
+    {
+      code: 'WP1',
+      title_uk: 'Аналіз',
+      title_en: 'Analysis',
+      starts_on: '2026-01-01',
+      ends_on: '2026-06-30',
+      deliverables: [
+        { code: 'D1.1', title_uk: 'Огляд', title_en: 'Review', due_on: '2026-03-31', status: 'done' },
+      ],
+    },
+  ])
   open('/summary')
   const from = await screen.findByLabelText('Від')
-  const build = screen.getByRole('button', { name: 'Сформувати' })
+  return { from, to: screen.getByLabelText('До'), build: screen.getByRole('button', { name: 'Сформувати' }) }
+}
+
+test('US-20: керівник формує і друкує зведення, порожній період дає повідомлення', async () => {
+  const { from, to, build } = await openSummary()
   await userEvent.click(build)
   expect(screen.getByRole('alert')).toHaveTextContent('Вкажіть обидві дати')
   await userEvent.type(from, '2026-01-01')
-  await userEvent.type(screen.getByLabelText('До'), '2026-06-30')
+  await userEvent.type(to, '2026-06-30')
   await userEvent.click(build)
-  expect(await screen.findByRole('heading', { name: 'Публікації: 1' })).toBeInTheDocument()
+  expect(await screen.findByText(/Пошук за змістом/)).toBeInTheDocument()
+  expect(screen.getByText(/Семінар 1/)).toBeInTheDocument()
+  expect(screen.getByText('D1.1 Огляд')).toBeInTheDocument()
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+  await userEvent.click(screen.getByRole('button', { name: 'Друк або PDF' }))
+  expect(print).toHaveBeenCalledOnce()
   await userEvent.clear(from)
   await userEvent.type(from, '2026-06-01')
   await userEvent.click(build)
   expect(await screen.findByText('За цей період даних немає.')).toBeInTheDocument()
+})
+
+test('зведення: доки дані завантажуються, другий запит не надсилається', async () => {
+  const { from, to, build } = await openSummary()
+  let finish: (list: (typeof publication)[]) => void = () => {}
+  vi.mocked(api.getPublications).mockReturnValue(new Promise((resolve) => (finish = resolve)))
+  await userEvent.type(from, '2026-01-01')
+  await userEvent.type(to, '2026-06-30')
+  await userEvent.click(build)
+  expect(build).toBeDisabled()
+  finish([publication])
+  expect(await screen.findByText(/Пошук за змістом/)).toBeInTheDocument()
+  expect(build).toBeEnabled()
 })
 
 test('US-20: виконавцю зведення недоступне', async () => {
@@ -281,7 +356,10 @@ test('US-10: файл є лише в поданого звіту', async () => {
   open('/reports')
   expect(await screen.findByText('Подано 10.07.2026')).toBeInTheDocument()
   expect(screen.getByText('Готується')).toBeInTheDocument()
-  expect(screen.getAllByRole('link', { name: 'PDF' })).toHaveLength(1)
+  const done = screen.getByRole('row', { name: /Подано/ })
+  expect(done).toHaveTextContent('01.01.2026 — 30.06.2026')
+  expect(within(done).getByRole('link', { name: 'PDF' })).toHaveAttribute('href', 'https://example.com/r.pdf')
+  expect(within(screen.getByRole('row', { name: /Готується/ })).queryByRole('link')).toBeNull()
 })
 
 test('US-30: пошук у публікаціях і новинах', async () => {
@@ -300,6 +378,8 @@ test('US-30: пошук у публікаціях і новинах', async () =
   const input = await screen.findByLabelText(/Слово з назви/)
   await userEvent.type(input, 'пошук')
   expect(screen.getByText('Знайдено: 2')).toBeInTheDocument()
+  expect(screen.getByText(/Пошук за змістом/)).toBeInTheDocument()
+  expect(screen.getByText(/Запуск пошуку/)).toBeInTheDocument()
   await userEvent.type(input, 'xyz')
   expect(screen.getByText('Нічого не знайдено.')).toBeInTheDocument()
 })

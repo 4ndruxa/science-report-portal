@@ -1,9 +1,16 @@
 import type { NewsItem, Publication } from './types'
 
+/** Різні знаки апострофа та різний запис «й» і «ї» в Unicode вважаємо однаковими */
+const normalize = (text: string) =>
+  text
+    .normalize('NFC')
+    .replace(/[’ʼ‘`]/g, "'")
+    .toLowerCase()
+
 /** Усі слова запиту мають бути в тексті, порядок і регістр не важливі */
 export function matches(query: string, ...texts: (string | null)[]) {
-  const text = texts.join(' ').toLowerCase()
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const text = normalize(texts.join(' '))
+  const words = normalize(query).split(/\s+/).filter(Boolean)
   return words.length > 0 && words.every((w) => text.includes(w))
 }
 
